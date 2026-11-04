@@ -1,0 +1,16 @@
+{
+  "name": "Sorteio de Duplas — Transplante Hepático",
+  "short_name": "Sorteio THE",
+  "description": "Sorteio equilibrado das duplas da equipe clínica de transplante hepático.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1322",
+  "theme_color": "#0c1322",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

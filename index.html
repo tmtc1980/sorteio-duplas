@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sorteio THE">
+<meta name="theme-color" content="#0c1322">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Sorteio de Duplas — Transplante Hepático</title>
+<style>
+:root{
+  --bg:#0c1322; --bg2:#121c30; --card:#16213a; --card2:#1d2b47;
+  --line:#26354f; --txt:#eaf0fb; --dim:#93a3c0; --dim2:#6b7c9c;
+  --acc:#2fd3a7; --acc-d:#139d7a; --warn:#f2b63c; --bad:#f4736b;
+  --h1:#5aa9ff; --h2:#c18bff; --h3:#ffb067; --h4:#4fd6c0; --h5:#ff8fb1;
+  --r:16px; --sh:0 6px 20px rgba(0,0,0,.35);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:calc(68px + var(--safe-b));
+  -webkit-font-smoothing:antialiased; overscroll-behavior-y:contain;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+
+/* ---------- cabeçalho ---------- */
+header{
+  position:sticky;top:0;z-index:40;
+  padding:calc(var(--safe-t) + 12px) 16px 10px;
+  background:linear-gradient(180deg,rgba(12,19,34,.97),rgba(12,19,34,.88));
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:19px;letter-spacing:-.3px}
+header p{margin:2px 0 0;font-size:12.5px;color:var(--dim2)}
+
+main{padding:14px 16px 24px;max-width:720px;margin:0 auto}
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- blocos ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card.flat{background:var(--bg2)}
+.card h2{margin:0 0 10px;font-size:15px;letter-spacing:-.2px}
+.card h2 .sub{font-weight:400;color:var(--dim2);font-size:12.5px}
+.sect{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim2);margin:18px 2px 8px;font-weight:600}
+.muted{color:var(--dim);font-size:13.5px}
+.tiny{font-size:12px;color:var(--dim2)}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.nowrap{white-space:nowrap}
+hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+
+/* ---------- campos ---------- */
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-size:12.5px;color:var(--dim);margin:0 0 5px;font-weight:500}
+input[type=text],input[type=date],input[type=number],select,textarea{
+  width:100%;padding:12px 13px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:12px;outline:none;font-size:16px;appearance:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:68px;resize:vertical}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 13px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#04231b;font-weight:650}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:15px;font-weight:550}
+.btn:active{transform:scale(.985)}
+.btn.pri{background:var(--acc);color:#04231b;border-color:var(--acc);font-weight:700}
+.btn.ghost{background:transparent}
+.btn.bad{color:var(--bad);border-color:#4a2a2c}
+.btn.sm{padding:8px 12px;font-size:13.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45}
+.btn-big{
+  width:100%;padding:22px;border-radius:20px;font-size:21px;font-weight:800;letter-spacing:-.3px;
+  background:linear-gradient(160deg,#35e0b1,#0f8f72);color:#042b21;box-shadow:0 10px 30px rgba(47,211,167,.22)
+}
+.btn-big:active{transform:scale(.99)}
+.btn-big[disabled]{background:var(--card2);color:var(--dim2);box-shadow:none}
+
+/* ---------- tab bar ---------- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;padding:6px 4px calc(6px + var(--safe-b));
+  background:rgba(14,22,38,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)
+}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--dim2);font-size:10.5px;font-weight:600}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc)}
+
+/* ---------- chances ---------- */
+.odds{display:flex;flex-direction:column;gap:7px}
+.odd{position:relative;padding:10px 12px;border-radius:11px;background:var(--bg2);overflow:hidden;border:1px solid var(--line)}
+.odd .bar{position:absolute;inset:0;width:0;background:linear-gradient(90deg,rgba(47,211,167,.26),rgba(47,211,167,.07));transition:width .5s ease}
+.odd .in{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.odd b{font-size:14px;font-weight:600}
+.odd .pct{font-variant-numeric:tabular-nums;font-weight:750;color:var(--acc);font-size:14.5px}
+.odd.out{opacity:.4}
+.odd.out .pct{color:var(--dim2)}
+
+/* ---------- roleta / resultado ---------- */
+.spin{
+  min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:18px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  padding:18px;text-align:center;margin:0 0 12px
+}
+.spin .names{font-size:23px;font-weight:800;letter-spacing:-.6px;line-height:1.25}
+.spin.go .names{animation:blink .18s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.spin .tag{font-size:11.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim2);margin-bottom:8px;font-weight:700}
+.winner{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 14px 40px rgba(47,211,167,.16)}
+.why{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.why div{background:var(--bg2);border-radius:11px;padding:10px 12px;font-size:13px;color:var(--dim)}
+.why div b{color:var(--txt);display:block;font-size:14px;margin-bottom:2px}
+
+/* ---------- placar ---------- */
+.score{display:flex;flex-direction:column;gap:10px}
+.sc{background:var(--bg2);border-radius:13px;padding:12px;border:1px solid var(--line)}
+.sc .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dot{width:11px;height:11px;border-radius:999px;flex:0 0 auto}
+.sc .nm{font-weight:700;font-size:15.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .big{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
+.gbar{height:7px;border-radius:999px;background:#0e1729;overflow:hidden;margin:0 0 8px}
+.gbar i{display:block;height:100%;border-radius:999px}
+.mini{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim2)}
+.mini b{color:var(--txt);font-weight:650}
+
+table.mx{width:100%;border-collapse:collapse;font-size:12.5px}
+table.mx th,table.mx td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.mx th{color:var(--dim2);font-weight:600}
+table.mx td.lead{text-align:left;color:var(--dim);font-weight:600;white-space:nowrap}
+table.mx td.hi{background:rgba(242,182,60,.14);border-radius:6px;color:var(--warn);font-weight:700}
+
+/* ---------- listas ---------- */
+.item{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:12px;margin:0 0 9px}
+.item .ln1{display:flex;align-items:baseline;gap:8px}
+.item .pt{font-weight:700;font-size:15.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .ln2{font-size:13px;color:var(--dim);margin-top:3px}
+.item .ln3{font-size:12.5px;color:var(--dim2);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.2px}
+.badge.int{background:rgba(242,182,60,.16);color:var(--warn)}
+.badge.alta{background:rgba(47,211,167,.14);color:var(--acc)}
+.badge.man{background:rgba(193,139,255,.15);color:#c18bff}
+.badge.canc{background:rgba(244,115,107,.14);color:var(--bad);text-decoration:none}
+.hosp{display:inline-flex;align-items:center;gap:5px}
+.empty{text-align:center;padding:34px 16px;color:var(--dim2);font-size:14px}
+.empty .ic{font-size:30px;display:block;margin-bottom:8px;opacity:.5}
+
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;z-index:90;background:rgba(5,9,17,.68);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;
+  padding:18px 16px calc(18px + var(--safe-b));max-height:88vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(22px)}to{transform:none}}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(14px);
+  z-index:99;background:#05140f;border:1px solid var(--acc);color:var(--acc);padding:11px 18px;border-radius:999px;
+  font-size:13.5px;font-weight:650;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.err{border-color:var(--bad);color:var(--bad);background:#1a0c0c}
+
+details.adv{border:1px solid var(--line);border-radius:13px;padding:0 12px;background:var(--bg2);margin:0 0 12px}
+details.adv>summary{padding:12px 0;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:"＋";float:right;color:var(--dim2)}
+details.adv[open]>summary::after{content:"－"}
+details.adv .body{padding:0 0 12px}
+.sl{margin:0 0 14px}
+.sl .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.sl .lab b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;appearance:none;height:28px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:999px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:999px;background:var(--acc);margin-top:-10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="spread">
+    <div class="grow">
+      <h1 id="hTitle">Sorteio de Duplas</h1>
+      <p id="hSub">Equipe clínica · transplante hepático</p>
+    </div>
+    <button class="btn sm ghost" id="btnBackup" title="Backup">⇅</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================= SORTEAR ======================= -->
+<section class="view on" id="v-sortear">
+  <div id="noTeam" style="display:none">
+    <div class="card">
+      <h2>Primeiro, cadastre a equipe</h2>
+      <p class="muted">O sorteio precisa dos nomes dos médicos. São 5, mas pode ser qualquer número a partir de 2.</p>
+      <button class="btn pri wide" onclick="go('equipe')">Cadastrar médicos</button>
+    </div>
+  </div>
+
+  <div id="drawWrap">
+    <div class="card">
+      <h2>Novo transplante</h2>
+      <label class="f"><span>Paciente</span>
+        <input type="text" id="fPac" placeholder="Nome ou iniciais" autocomplete="off"></label>
+      <label class="f"><span>Hospital</span>
+        <div class="chips" id="fHosp"></div></label>
+      <label class="f" style="margin-bottom:0"><span>Data do transplante</span>
+        <input type="date" id="fData"></label>
+    </div>
+
+    <div class="spin" id="spin">
+      <div class="tag" id="spinTag">Dupla sorteada</div>
+      <div class="names" id="spinNames">— · —</div>
+      <div id="spinWhy"></div>
+    </div>
+
+    <button class="btn-big" id="btnDraw">SORTEAR DUPLA</button>
+
+    <div id="afterDraw" style="display:none;margin-top:12px">
+      <button class="btn pri wide" id="btnSave" style="margin-bottom:9px">Confirmar e salvar</button>
+      <div class="row">
+        <button class="btn grow" id="btnRedraw">Sortear de novo</button>
+        <button class="btn grow ghost" id="btnShare">Compartilhar</button>
+      </div>
+      <p class="tiny" id="tentTxt" style="margin:9px 2px 0"></p>
+    </div>
+
+    <div id="savedBox" style="display:none;margin-top:12px">
+      <div class="card flat" style="text-align:center;margin-bottom:9px"><b id="savedTxt"></b></div>
+      <div class="row">
+        <button class="btn pri grow" id="btnShareSaved">Mandar no grupo</button>
+        <button class="btn grow" id="btnNovo">Novo sorteio</button>
+      </div>
+    </div>
+
+    <div class="sect">Chances deste sorteio</div>
+    <div class="card flat">
+      <div class="odds" id="odds"></div>
+      <p class="tiny" id="oddsNote" style="margin:11px 2px 0"></p>
+    </div>
+
+    <button class="btn wide ghost" id="btnManual" style="margin-top:4px">Escolher a dupla manualmente</button>
+  </div>
+</section>
+
+<!-- ======================= HOJE ======================= -->
+<section class="view" id="v-hoje">
+  <div class="card" id="loadToday"></div>
+  <div class="sect">Internados agora</div>
+  <div id="activeList"></div>
+</section>
+
+<!-- ======================= HISTÓRICO ======================= -->
+<section class="view" id="v-hist">
+  <div class="card">
+    <div class="row" style="gap:8px">
+      <label class="f grow" style="margin:0"><span>Mês</span><select id="fMes"></select></label>
+      <label class="f grow" style="margin:0"><span>Hospital</span><select id="fHospF"></select></label>
+    </div>
+    <label class="f" style="margin:10px 0 0"><span>Médico</span><select id="fMed"></select></label>
+    <hr class="sep">
+    <div class="spread">
+      <span class="tiny" id="histResumo"></span>
+      <button class="btn sm" id="btnCsv">Exportar CSV</button>
+    </div>
+  </div>
+  <div id="histList"></div>
+</section>
+
+<!-- ======================= PLACAR ======================= -->
+<section class="view" id="v-placar">
+  <div class="card">
+    <h2>Transplantes por médico <span class="sub" id="scPeriodo"></span></h2>
+    <div class="score" id="scoreList"></div>
+  </div>
+  <div class="card">
+    <h2>Quantas vezes cada dupla saiu <span class="sub">a média também precisa ficar parelha</span></h2>
+    <div style="overflow-x:auto"><table class="mx" id="pairMx"></table></div>
+  </div>
+  <div class="card">
+    <h2>Registro</h2>
+    <div id="logList" class="tiny"></div>
+  </div>
+</section>
+
+<!-- ======================= EQUIPE ======================= -->
+<section class="view" id="v-equipe">
+  <div class="sect">Médicos</div>
+  <div id="medList"></div>
+  <button class="btn wide" id="btnAddMed">+ Adicionar médico</button>
+
+  <div class="sect">Hospitais</div>
+  <div id="hospList"></div>
+  <button class="btn wide" id="btnAddHosp">+ Adicionar hospital</button>
+
+  <div class="sect">Como o sorteio decide</div>
+  <div class="card">
+    <label class="f"><span>Teto de pacientes internados por médico</span>
+      <input type="number" id="cTeto" min="1" max="12" step="1"></label>
+    <p class="tiny" style="margin:-6px 0 14px">Quem estiver com esse número de internados fica fora do sorteio do dia. O placar se corrige na semana seguinte; a sobrecarga de hoje, não.</p>
+
+    <label class="f" style="margin-bottom:6px"><span>Quanto o sorteio corrige o placar</span>
+      <select id="cRigor">
+        <option value="suave">Suave — bem aleatório</option>
+        <option value="normal">Normal — recomendado</option>
+        <option value="rigido">Rígido — quase sempre quem está atrás</option>
+        <option value="zero">Sem sorteio — sempre a dupla mais atrasada</option>
+      </select></label>
+    <p class="tiny" style="margin:0 0 14px">Em "Normal", quem está 1 transplante atrás costuma ter cerca do dobro de chance.</p>
+
+    <label class="f" style="margin-bottom:0"><span>Período do placar</span>
+      <select id="cJanela">
+        <option value="total">Desde o começo</option>
+        <option value="12m">Últimos 12 meses</option>
+        <option value="ano">Ano corrente</option>
+      </select></label>
+  </div>
+
+  <details class="adv">
+    <summary>Ajuste fino dos pesos</summary>
+    <div class="body">
+      <p class="tiny" style="margin:0 0 14px">Cada médico entra no sorteio com um número de bilhetes. Estes são os pesos de cada critério. O primeiro é o mais importante e manda nos outros.</p>
+      <div class="sl"><div class="lab"><span>Igualar o total de transplantes</span><b id="lD">10</b></div><input type="range" id="wD" min="0" max="20" step="1"></div>
+      <div class="sl"><div class="lab"><span>Tempo sem acompanhar paciente</span><b id="lO">3</b></div><input type="range" id="wO" min="0" max="20" step="1"></div>
+      <div class="sl"><div class="lab"><span>Aliviar quem tem mais internados</span><b id="lC">4</b></div><input type="range" id="wC" min="0" max="20" step="1"></div>
+      <div class="sl"><div class="lab"><span>Preferir quem já visita o hospital</span><b id="lH">4</b></div><input type="range" id="wH" min="0" max="20" step="1"></div>
+      <div class="sl"><div class="lab"><span>Variar as duplas</span><b id="lP">3</b></div><input type="range" id="wP" min="0" max="20" step="1"></div>
+      <button class="btn sm ghost" id="btnResetW">Voltar ao padrão</button>
+    </div>
+  </details>
+
+  <div class="sect">Dados</div>
+  <div class="card">
+    <div class="row wrap">
+      <button class="btn grow" id="btnExport">Salvar backup</button>
+      <button class="btn grow" id="btnImport">Restaurar backup</button>
+    </div>
+    <hr class="sep">
+    <button class="btn bad wide sm" id="btnWipe">Apagar tudo</button>
+    <p class="tiny" style="margin:10px 2px 0">Os dados ficam só neste aparelho, no navegador. Faça backup de vez em quando.</p>
+  </div>
+  <p class="tiny" style="text-align:center;margin:18px 0 0;color:var(--dim2)">Sorteio de Duplas · v1.0</p>
+</section>
+
+</main>
+
+<nav>
+  <button data-go="sortear" class="on"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 3v4"/><circle cx="12" cy="12" r="2.5"/></svg>Sortear</button>
+  <button data-go="hoje"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>Hoje</button>
+  <button data-go="hist"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Histórico</button>
+  <button data-go="placar"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Placar</button>
+  <button data-go="equipe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 20c0-2.6-1-4.2-2.6-5"/></svg>Equipe</button>
+</nav>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="application/json" style="display:none">
+
+<script>
+"use strict";
+/* ===========================================================
+   Sorteio de Duplas — equipe clínica de transplante hepático
+   Tudo neste arquivo. Dados em localStorage, neste aparelho.
+   =========================================================== */
+
+const KEY = "sorteioDuplas.v1";
+const HCOLORS = ["var(--h1)","var(--h2)","var(--h3)","var(--h4)","var(--h5)","#8fa8ff","#ffd166"];
+const PADRAO_W = { deficit:10, ocioso:3, carga:4, hospital:4, dupla:3 };
+const TEMP = { suave:12, normal:6, rigido:2.5, zero:0.01 };
+
+/* ---------------- estado ---------------- */
+let DB = carregar();
+let pend = null;        // sorteio pendente de confirmação
+let tentativas = 0;     // quantas vezes refez antes de salvar
+let manualSel = [];     // seleção manual
+
+function vazio(){
+  return {
+    version:1,
+    medicos:[],
+    hospitais:["Hospital São Camilo","Hospital Regional Unimed","Otoclínica","Monte Klinikum"],
+    config:{ teto:3, rigor:"normal", janela:"total", pesos:{...PADRAO_W} },
+    transplantes:[],
+    log:[]
+  };
+}
+function carregar(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return vazio();
+    const d = JSON.parse(raw);
+    const base = vazio();
+    d.config = Object.assign(base.config, d.config||{});
+    d.config.pesos = Object.assign({...PADRAO_W}, d.config.pesos||{});
+    d.medicos = d.medicos||[]; d.hospitais = d.hospitais||base.hospitais;
+    d.transplantes = d.transplantes||[]; d.log = d.log||[];
+    return d;
+  }catch(e){ return vazio(); }
+}
+function salvar(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ toast("Não consegui salvar neste aparelho","err"); }
+}
+function log(texto){
+  DB.log.unshift({ quando:new Date().toISOString(), texto });
+  DB.log = DB.log.slice(0,200);
+}
+
+/* ---------------- utilidades ---------------- */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
+const hojeISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function dias(a,b){
+  if(!a||!b) return 0;
+  return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/864e5);
+}
+function fmtD(iso){
+  if(!iso) return "—";
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y.slice(2)}`;
+}
+function plural(n,s,p){ return n===1? `1 ${s}` : `${n} ${p}`; }
+function medico(id){ return DB.medicos.find(m=>m.id===id); }
+function nome(id){ const m=medico(id); return m? m.nome : "—"; }
+function corHosp(h){ const i = DB.hospitais.indexOf(h); return HCOLORS[(i<0?0:i)%HCOLORS.length]; }
+
+function toast(msg, tipo){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast on" + (tipo==="err"?" err":"");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ t.className = "toast" + (tipo==="err"?" err":""); }, 2300);
+}
+function sheet(html){ $("#sheet").innerHTML = html; $("#ov").classList.add("on"); }
+function fecha(){ $("#ov").classList.remove("on"); }
+$("#ov").addEventListener("click", e=>{ if(e.target.id==="ov") fecha(); });
+
+/* ---------------- filtro de período ---------------- */
+function noPeriodo(t){
+  const j = DB.config.janela;
+  if(j==="total") return true;
+  if(!t.dataTransplante) return true;
+  if(j==="ano") return t.dataTransplante.slice(0,4) === hojeISO().slice(0,4);
+  return dias(t.dataTransplante, hojeISO()) <= 366;
+}
+const validos = () => DB.transplantes.filter(t=>!t.cancelado);
+const doPlacar = () => validos().filter(noPeriodo);
+
+/* ===========================================================
+   ESTATÍSTICAS
+   =========================================================== */
+function stats(){
+  const vs = validos(), pl = doPlacar(), hj = hojeISO();
+  const out = {};
+  DB.medicos.forEach(m=>{
+    out[m.id] = { total:0, ativos:0, hospitais:new Set(), ultimo:null, altas:0 };
+  });
+  pl.forEach(t => t.dupla.forEach(id => { if(out[id]) out[id].total++; }));
+  vs.forEach(t=>{
+    t.dupla.forEach(id=>{
+      const s = out[id]; if(!s) return;
+      if(!t.dataAlta){ s.ativos++; s.hospitais.add(t.hospital); } else s.altas++;
+      if(t.dataTransplante && (!s.ultimo || t.dataTransplante > s.ultimo)) s.ultimo = t.dataTransplante;
+    });
+  });
+  DB.medicos.forEach(m=>{
+    const s = out[m.id];
+    s.diasSemNovo = s.ultimo ? Math.max(0, dias(s.ultimo, hj)) : 999;
+  });
+  const n = DB.medicos.length || 1;
+  const mediaTotal  = DB.medicos.reduce((a,m)=>a+out[m.id].total ,0)/n;
+  const mediaAtivos = DB.medicos.reduce((a,m)=>a+out[m.id].ativos,0)/n;
+  return { por:out, mediaTotal, mediaAtivos };
+}
+function vezesJuntos(a,b){
+  return validos().filter(t=>t.dupla.includes(a)&&t.dupla.includes(b)).length;
+}
+function foraHoje(m){
+  if(m.foraAte && m.foraAte >= hojeISO()) return m.foraMotivo || "fora";
+  return null;
+}
+
+/* ===========================================================
+   MOTOR DO SORTEIO
+   =========================================================== */
+function pontos(id, hospital, S){
+  const w = DB.config.pesos, s = S.por[id];
+  const parts = [];
+  const pDef = w.deficit * (S.mediaTotal - s.total);
+  const pOci = w.ocioso  * Math.min(s.diasSemNovo, 90) / 30;
+  const pCar = -w.carga  * (s.ativos - S.mediaAtivos);
+  const mesmo = hospital && s.hospitais.has(hospital);
+  const pHos = mesmo ? w.hospital : 0;
+
+  if(Math.abs(pDef) >= .5) parts.push(pDef>0 ? `está ${(S.mediaTotal-s.total).toFixed(1).replace(".0","")} abaixo da média` : `está acima da média`);
+  if(pOci >= 1) parts.push(`${s.diasSemNovo>=999?"nunca pegou":s.diasSemNovo+" dias sem paciente novo"}`);
+  if(pCar <= -1) parts.push(`já tem ${plural(s.ativos,"internado","internados")}`);
+  if(mesmo) parts.push(`já visita esse hospital`);
+
+  return { v: pDef+pOci+pCar+pHos, parts };
+}
+
+function chances(hospital){
+  const S = stats(), teto = DB.config.teto, lista = [];
+  const elegiveis = DB.medicos.filter(m=>{
+    if(foraHoje(m)) return false;
+    if(S.por[m.id].ativos >= teto) return false;
+    return true;
+  });
+  let pool = elegiveis, relax = null;
+  if(pool.length < 2){
+    pool = DB.medicos.filter(m=>!foraHoje(m));
+    relax = "teto";
+    if(pool.length < 2){ pool = DB.medicos.slice(); relax = "tudo"; }
+  }
+  const poolIds = new Set(pool.map(m=>m.id));
+  const pts = {};
+  DB.medicos.forEach(m=>{ pts[m.id] = pontos(m.id, hospital, S); });
+
+  const totalT = validos().length;
+  const nPares = Math.max(1, DB.medicos.length*(DB.medicos.length-1)/2);
+  const mediaJuntos = totalT / nPares;
+
+  for(let i=0;i<DB.medicos.length;i++){
+    for(let j=i+1;j<DB.medicos.length;j++){
+      const a = DB.medicos[i], b = DB.medicos[j];
+      const dentro = poolIds.has(a.id) && poolIds.has(b.id);
+      const juntos = vezesJuntos(a.id,b.id);
+      const score = pts[a.id].v + pts[b.id].v - DB.config.pesos.dupla*(juntos - mediaJuntos);
+      let bloqueio = null;
+      if(!dentro){
+        const qual = [a,b].filter(m=>!poolIds.has(m.id));
+        bloqueio = qual.map(m=>{
+          const f = foraHoje(m);
+          if(f) return `${m.nome} (${f})`;
+          return `${m.nome} (${S.por[m.id].ativos} internados)`;
+        }).join(", ");
+      }
+      lista.push({ a:a.id, b:b.id, score, juntos, dentro, bloqueio });
+    }
+  }
+  const dentro = lista.filter(p=>p.dentro);
+  const T = TEMP[DB.config.rigor] || TEMP.normal;
+  if(dentro.length){
+    const max = Math.max(...dentro.map(p=>p.score));
+    let soma = 0;
+    dentro.forEach(p=>{ p.w = Math.exp((p.score-max)/T); soma += p.w; });
+    dentro.forEach(p=>{ p.pct = 100*p.w/soma; });
+  }
+  lista.filter(p=>!p.dentro).forEach(p=>{ p.pct = 0; p.w = 0; });
+  lista.sort((x,y)=> (y.pct-x.pct) || (y.score-x.score));
+  return { lista, dentro, S, pts, relax, mediaJuntos };
+}
+
+function sortear(hospital){
+  const c = chances(hospital);
+  if(!c.dentro.length) return null;
+  const soma = c.dentro.reduce((a,p)=>a+p.w,0);
+  let r = Math.random()*soma;
+  for(const p of c.dentro){ r -= p.w; if(r<=0) return { par:p, ctx:c }; }
+  return { par:c.dentro[c.dentro.length-1], ctx:c };
+}
+
+/* ===========================================================
+   NAVEGAÇÃO
+   =========================================================== */
+const TITULOS = {
+  sortear:["Sorteio de Duplas","Equipe clínica · transplante hepático"],
+  hoje:["Hoje","Quem está internado e quem acompanha"],
+  hist:["Histórico","Transplantes, altas e hospitais"],
+  placar:["Placar","Carga de cada médico"],
+  equipe:["Equipe e ajustes","Médicos, hospitais e regras do sorteio"]
+};
+function go(v){
+  $$(".view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
+  $$("nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===v));
+  $("#hTitle").textContent = TITULOS[v][0];
+  $("#hSub").textContent   = TITULOS[v][1];
+  window.scrollTo(0,0);
+  if(v==="sortear") renderSortear();
+  if(v==="hoje")    renderHoje();
+  if(v==="hist")    renderHist();
+  if(v==="placar")  renderPlacar();
+  if(v==="equipe")  renderEquipe();
+}
+$$("nav button").forEach(b=> b.onclick = ()=> go(b.dataset.go) );
+
+/* ===========================================================
+   TELA: SORTEAR
+   =========================================================== */
+let hospSel = null;
+
+function renderSortear(){
+  const temEquipe = DB.medicos.length >= 2;
+  $("#noTeam").style.display   = temEquipe ? "none" : "block";
+  $("#drawWrap").style.display = temEquipe ? "block" : "none";
+  if(!temEquipe) return;
+
+  if(!$("#fData").value) $("#fData").value = hojeISO();
+  if(!hospSel || !DB.hospitais.includes(hospSel)) hospSel = DB.hospitais[0] || null;
+
+  $("#fHosp").innerHTML = DB.hospitais.map(h=>
+    `<button class="chip${h===hospSel?" on":""}" data-h="${esc(h)}">${esc(h)}</button>`).join("");
+  $$("#fHosp .chip").forEach(c=> c.onclick = ()=>{
+    hospSel = c.dataset.h;
+    if(pend || ultimoSalvo) resetSorteio();   // o resultado anterior era de outro hospital
+    renderSortear();
+  });
+
+  renderOdds();
+}
+
+function renderOdds(){
+  const c = chances(hospSel);
+  $("#odds").innerHTML = c.lista.map(p=>{
+    const pct = p.dentro ? p.pct.toFixed(1).replace(".",",")+"%" : "fora";
+    const txt = p.dentro ? `${p.juntos} ${p.juntos===1?"vez":"vezes"} juntos` : esc(p.bloqueio||"");
+    return `<div class="odd${p.dentro?"":" out"}">
+      <i class="bar" style="width:${p.dentro? Math.max(2,p.pct*2.4):0}%"></i>
+      <div class="in"><div><b>${esc(nome(p.a))} + ${esc(nome(p.b))}</b>
+        <div class="tiny">${txt}</div></div>
+        <span class="pct">${pct}</span></div></div>`;
+  }).join("");
+
+  let nota;
+  if(!c.dentro.length){
+    nota = "Nenhuma dupla disponível: todos estão fora ou no teto de internados.";
+  } else if(c.relax==="teto"){
+    nota = "⚠︎ Todos estavam no teto de internados, então o teto foi ignorado neste sorteio.";
+  } else if(c.relax==="tudo"){
+    nota = "⚠︎ Quase todos marcados como fora — o sorteio está usando a equipe inteira.";
+  } else {
+    const med = c.S.mediaTotal.toFixed(1).replace(".",",");
+    nota = `Média de ${med} transplantes por médico no período. As chances mudam conforme o hospital escolhido.`;
+  }
+  $("#oddsNote").innerHTML = nota;
+  $("#btnDraw").disabled = !c.dentro.length;
+}
+
+function mostraResultado(par, ctx){
+  const sp = $("#spin");
+  sp.classList.remove("go"); sp.classList.add("winner");
+  $("#spinTag").textContent = "Dupla sorteada";
+  $("#spinNames").textContent = `${nome(par.a)} + ${nome(par.b)}`;
+  $("#spinWhy").innerHTML = `<div class="why">` + par.dupla_why + `</div>`;
+}
+
+function whyHtml(par, ctx){
+  return [par.a,par.b].map(id=>{
+    const s = ctx.S.por[id], p = ctx.pts[id];
+    const linha = [
+      `${s.total} ${s.total===1?"transplante":"transplantes"}`,
+      `${plural(s.ativos,"internado","internados")}${s.hospitais.size>1?` em ${s.hospitais.size} hospitais`:""}`,
+      s.diasSemNovo>=999 ? "primeiro paciente" : `${s.diasSemNovo} d sem paciente novo`
+    ].join(" · ");
+    const extra = p.parts.length ? `<br><span style="color:var(--acc)">${esc(p.parts.join(" · "))}</span>` : "";
+    return `<div><b>${esc(nome(id))}</b>${linha}${extra}</div>`;
+  }).join("");
+}
+
+$("#btnDraw").onclick = ()=>{
+  const pac = $("#fPac").value.trim();
+  if(!pac){ toast("Escreva o nome do paciente","err"); $("#fPac").focus(); return; }
+  if(!hospSel){ toast("Escolha o hospital","err"); return; }
+  rodar();
+};
+$("#btnRedraw").onclick = ()=>{ tentativas++; rodar(); };
+
+function rodar(){
+  const r = sortear(hospSel);
+  if(!r){ toast("Nenhuma dupla disponível","err"); return; }
+  const sp = $("#spin");
+  sp.classList.add("go"); sp.classList.remove("winner");
+  $("#spinTag").textContent = "Sorteando…";
+  $("#spinWhy").innerHTML = "";
+  $("#afterDraw").style.display = "none";
+  $("#savedBox").style.display = "none";
+  $("#btnDraw").disabled = true;
+
+  const opc = r.ctx.dentro;
+  let n = 0;
+  const giro = setInterval(()=>{
+    const p = opc[Math.floor(Math.random()*opc.length)];
+    $("#spinNames").textContent = `${nome(p.a)} + ${nome(p.b)}`;
+    if(++n > 13){
+      clearInterval(giro);
+      r.par.dupla_why = whyHtml(r.par, r.ctx);
+      mostraResultado(r.par, r.ctx);
+      pend = {
+        dupla:[r.par.a, r.par.b],
+        chances: r.ctx.lista.filter(p=>p.dentro).map(p=>({d:[nome(p.a),nome(p.b)], pct:+p.pct.toFixed(1)})),
+        hospital: hospSel
+      };
+      $("#afterDraw").style.display = "block";
+      $("#btnDraw").style.display = "none";
+      $("#btnDraw").disabled = false;
+      $("#tentTxt").textContent = tentativas
+        ? `${tentativas+1}ª rodada deste paciente — as rodadas anteriores ficam no registro.`
+        : "";
+      if(navigator.vibrate) navigator.vibrate(40);
+    }
+  }, 95);
+}
+
+$("#btnSave").onclick = ()=>{
+  if(!pend) return;
+  const pac = $("#fPac").value.trim();
+  if(!pac){ toast("Escreva o nome do paciente","err"); return; }
+  const t = {
+    id: uid(),
+    paciente: pac,
+    hospital: pend.hospital,
+    dataTransplante: $("#fData").value || hojeISO(),
+    dataAlta: null,
+    dupla: pend.dupla,
+    sorteado: true,
+    tentativas,
+    chances: pend.chances,
+    cancelado: false,
+    criadoEm: new Date().toISOString(),
+    obs: ""
+  };
+  DB.transplantes.unshift(t);
+  log(`Sorteio: ${pac} (${t.hospital}) → ${nome(t.dupla[0])} + ${nome(t.dupla[1])}${tentativas?` · ${tentativas+1}ª rodada`:""}`);
+  salvar();
+  mostraSalvo(t);
+  toast("Transplante salvo");
+};
+
+let ultimoSalvo = null;
+function mostraSalvo(t){
+  ultimoSalvo = t; pend = null; tentativas = 0;
+  $("#fPac").value = "";
+  $("#tentTxt").textContent = "";
+  $("#afterDraw").style.display = "none";
+  $("#btnDraw").style.display = "none";
+  $("#savedBox").style.display = "block";
+  $("#savedTxt").innerHTML = `Salvo ✓<br><span class="tiny">${esc(t.paciente)} · ${esc(t.hospital)} · ${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}</span>`;
+  $("#spin").classList.remove("go");
+  $("#spinNames").textContent = `${nome(t.dupla[0])} + ${nome(t.dupla[1])}`;
+  renderOdds();
+}
+function resetSorteio(){
+  pend = null; ultimoSalvo = null; tentativas = 0;
+  $("#afterDraw").style.display = "none";
+  $("#savedBox").style.display = "none";
+  $("#btnDraw").style.display = "";
+  $("#spin").classList.remove("winner","go");
+  $("#spinTag").textContent = "Dupla sorteada";
+  $("#spinNames").textContent = "— · —";
+  $("#spinWhy").innerHTML = "";
+  $("#tentTxt").textContent = "";
+  renderOdds();
+}
+$("#btnNovo").onclick = ()=> resetSorteio();
+$("#btnShareSaved").onclick = ()=>{ if(ultimoSalvo) compartilhar(textoCompartilhar(ultimoSalvo)); };
+
+function textoCompartilhar(t){
+  return `Transplante ${fmtD(t.dataTransplante)} — ${t.hospital}\nPaciente: ${t.paciente}\nDupla: ${nome(t.dupla[0])} + ${nome(t.dupla[1])}`;
+}
+function compartilhar(texto, silencioso){
+  if(navigator.share){
+    navigator.share({ text:texto }).catch(()=>{});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(texto).then(()=> toast("Copiado — cole no grupo")).catch(()=>{});
+  } else if(!silencioso){
+    sheet(`<h3>Copie e mande no grupo</h3><textarea style="min-height:120px">${esc(texto)}</textarea>
+      <button class="btn pri wide" style="margin-top:10px" onclick="fecha()">Fechar</button>`);
+  }
+}
+$("#btnShare").onclick = ()=>{
+  if(!pend) return;
+  compartilhar(`Transplante ${fmtD($("#fData").value||hojeISO())} — ${pend.hospital}\nPaciente: ${$("#fPac").value.trim()||"—"}\nDupla: ${nome(pend.dupla[0])} + ${nome(pend.dupla[1])}`);
+};
+
+/* ----- escolha manual ----- */
+$("#btnManual").onclick = ()=>{
+  manualSel = [];
+  sheet(`<h3>Escolher a dupla manualmente</h3>
+    <p class="muted" style="margin:0 0 12px">Conta no placar igual a um sorteio, mas fica marcado como escolha manual, com o motivo.</p>
+    <div class="chips" id="mSel">${DB.medicos.map(m=>`<button class="chip" data-id="${m.id}">${esc(m.nome)}</button>`).join("")}</div>
+    <label class="f" style="margin-top:14px"><span>Motivo</span>
+      <input type="text" id="mJust" placeholder="Ex.: paciente é familiar de colega"></label>
+    <button class="btn pri wide" id="mOk">Salvar transplante</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $$("#mSel .chip").forEach(c=> c.onclick = ()=>{
+    const id = c.dataset.id, i = manualSel.indexOf(id);
+    if(i>=0) manualSel.splice(i,1);
+    else { if(manualSel.length>=2) manualSel.shift(); manualSel.push(id); }
+    $$("#mSel .chip").forEach(x=> x.classList.toggle("on", manualSel.includes(x.dataset.id)));
+  });
+  $("#mOk").onclick = ()=>{
+    const pac = $("#fPac").value.trim();
+    if(!pac){ fecha(); toast("Escreva o nome do paciente antes","err"); return; }
+    if(manualSel.length!==2){ toast("Escolha exatamente 2 médicos","err"); return; }
+    const just = $("#mJust").value.trim();
+    if(!just){ toast("Escreva o motivo","err"); return; }
+    const t = { id:uid(), paciente:pac, hospital:hospSel, dataTransplante:$("#fData").value||hojeISO(),
+      dataAlta:null, dupla:[...manualSel], sorteado:false, justificativa:just,
+      cancelado:false, criadoEm:new Date().toISOString(), obs:"" };
+    DB.transplantes.unshift(t);
+    log(`Escolha manual: ${pac} (${t.hospital}) → ${nome(t.dupla[0])} + ${nome(t.dupla[1])} · ${just}`);
+    salvar(); fecha();
+    mostraSalvo(t); toast("Transplante salvo");
+  };
+};
+
+/* ===========================================================
+   TELA: HOJE
+   =========================================================== */
+function renderHoje(){
+  const S = stats();
+  const ativos = validos().filter(t=>!t.dataAlta)
+    .sort((a,b)=> (a.hospital||"").localeCompare(b.hospital||"") || a.dataTransplante.localeCompare(b.dataTransplante));
+
+  const porHosp = {};
+  ativos.forEach(t=> porHosp[t.hospital] = (porHosp[t.hospital]||0)+1 );
+
+  $("#loadToday").innerHTML =
+    `<h2>Carga de hoje <span class="sub">${plural(ativos.length,"internado","internados")} em ${plural(Object.keys(porHosp).length,"hospital","hospitais")}</span></h2>` +
+    (DB.medicos.length
+      ? `<div class="score">` + DB.medicos.map(m=>{
+          const s = S.por[m.id], f = foraHoje(m);
+          const hs = [...s.hospitais];
+          const cor = s.ativos >= DB.config.teto ? "var(--bad)" : s.ativos > S.mediaAtivos ? "var(--warn)" : "var(--acc)";
+          return `<div class="sc">
+            <div class="top">
+              <span class="dot" style="background:${cor}"></span>
+              <span class="nm">${esc(m.nome)}${f?` <span class="tiny">· ${esc(f)}</span>`:""}</span>
+              <span class="big" style="color:${cor}">${s.ativos}</span>
+            </div>
+            <div class="mini">${hs.length
+              ? hs.map(h=>`<span class="hosp"><span class="dot" style="background:${corHosp(h)}"></span>${esc(h)}</span>`).join("")
+              : `<span>sem paciente internado</span>`}
+              ${hs.length>1?`<span style="color:var(--warn)">${hs.length} hospitais por dia</span>`:""}
+            </div></div>`;
+        }).join("") + `</div>`
+      : `<p class="muted">Cadastre a equipe primeiro.</p>`);
+
+  $("#activeList").innerHTML = ativos.length ? ativos.map(t=>{
+    const d = dias(t.dataTransplante, hojeISO());
+    return `<div class="item">
+      <div class="ln1"><span class="pt">${esc(t.paciente)}</span><span class="badge int">D+${d}</span></div>
+      <div class="ln2"><span class="hosp"><span class="dot" style="background:${corHosp(t.hospital)}"></span>${esc(t.hospital)}</span></div>
+      <div class="ln2">${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}${t.sorteado?"":' <span class="badge man">manual</span>'}</div>
+      <div class="ln3">
+        <button class="btn sm pri" onclick="darAlta('${t.id}')">Dar alta</button>
+        <button class="btn sm" onclick="editar('${t.id}')">Editar</button>
+      </div></div>`;
+  }).join("") : `<div class="empty"><span class="ic">🛏️</span>Ninguém internado no pós-transplante.</div>`;
+}
+
+function darAlta(id){
+  const t = DB.transplantes.find(x=>x.id===id); if(!t) return;
+  sheet(`<h3>Alta de ${esc(t.paciente)}</h3>
+    <p class="muted" style="margin:0 0 12px">Transplante em ${fmtD(t.dataTransplante)} · ${esc(t.hospital)}</p>
+    <label class="f"><span>Data da alta</span><input type="date" id="aData" value="${hojeISO()}" min="${t.dataTransplante}"></label>
+    <button class="btn pri wide" id="aOk">Confirmar alta</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#aOk").onclick = ()=>{
+    const d = $("#aData").value || hojeISO();
+    if(d < t.dataTransplante){ toast("A alta não pode ser antes do transplante","err"); return; }
+    t.dataAlta = d;
+    log(`Alta: ${t.paciente} em ${fmtD(d)} (${dias(t.dataTransplante,d)} dias)`);
+    salvar(); fecha(); renderHoje(); toast("Alta registrada");
+  };
+}
+
+/* ===========================================================
+   TELA: HISTÓRICO
+   =========================================================== */
+let fMes="", fHospV="", fMedV="";
+
+function mesesDisponiveis(){
+  const set = new Set(DB.transplantes.filter(t=>t.dataTransplante).map(t=>t.dataTransplante.slice(0,7)));
+  return [...set].sort().reverse();
+}
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function labelMes(ym){ const [y,m]=ym.split("-"); return `${MESES[+m-1]}/${y.slice(2)}`; }
+
+function renderHist(){
+  const ms = mesesDisponiveis();
+  $("#fMes").innerHTML = `<option value="">Todos os meses</option>` +
+    ms.map(m=>`<option value="${m}"${m===fMes?" selected":""}>${labelMes(m)}</option>`).join("");
+  $("#fHospF").innerHTML = `<option value="">Todos</option>` +
+    DB.hospitais.map(h=>`<option value="${esc(h)}"${h===fHospV?" selected":""}>${esc(h)}</option>`).join("");
+  $("#fMed").innerHTML = `<option value="">Todos os médicos</option>` +
+    DB.medicos.map(m=>`<option value="${m.id}"${m.id===fMedV?" selected":""}>${esc(m.nome)}</option>`).join("");
+
+  const lista = filtrados();
+  const altas = lista.filter(t=>t.dataAlta);
+  const mediaDias = altas.length
+    ? Math.round(altas.reduce((a,t)=>a+dias(t.dataTransplante,t.dataAlta),0)/altas.length) : null;
+  $("#histResumo").innerHTML = `${plural(lista.length,"transplante","transplantes")}` +
+    (mediaDias!=null?` · média de ${mediaDias} dias de internação`:"");
+
+  $("#histList").innerHTML = lista.length ? lista.map(t=>{
+    const inter = t.dataAlta ? dias(t.dataTransplante,t.dataAlta) : dias(t.dataTransplante,hojeISO());
+    return `<div class="item"${t.cancelado?' style="opacity:.5"':""}>
+      <div class="ln1"><span class="pt">${esc(t.paciente)}</span>
+        ${t.cancelado?'<span class="badge canc">cancelado</span>'
+          : t.dataAlta?`<span class="badge alta">alta ${fmtD(t.dataAlta)}</span>`
+          :`<span class="badge int">internado D+${inter}</span>`}</div>
+      <div class="ln2"><span class="hosp"><span class="dot" style="background:${corHosp(t.hospital)}"></span>${esc(t.hospital)}</span>
+        · ${fmtD(t.dataTransplante)}${t.dataAlta?` → ${inter} dias`:""}</div>
+      <div class="ln2">${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}
+        ${t.sorteado?"":`<span class="badge man">manual</span>`}</div>
+      ${t.justificativa?`<div class="ln3">motivo: ${esc(t.justificativa)}</div>`:""}
+      ${t.obs?`<div class="ln3">${esc(t.obs)}</div>`:""}
+      <div class="ln3">
+        ${!t.dataAlta && !t.cancelado?`<button class="btn sm" onclick="darAlta('${t.id}')">Dar alta</button>`:""}
+        <button class="btn sm" onclick="editar('${t.id}')">Editar</button>
+        <button class="btn sm ghost" onclick="verChances('${t.id}')">Chances do sorteio</button>
+      </div></div>`;
+  }).join("") : `<div class="empty"><span class="ic">📋</span>Nenhum transplante com esses filtros.</div>`;
+}
+function filtrados(){
+  return DB.transplantes.filter(t=>{
+    if(fMes && (t.dataTransplante||"").slice(0,7)!==fMes) return false;
+    if(fHospV && t.hospital!==fHospV) return false;
+    if(fMedV && !t.dupla.includes(fMedV)) return false;
+    return true;
+  }).sort((a,b)=> (b.dataTransplante||"").localeCompare(a.dataTransplante||""));
+}
+$("#fMes").onchange   = e=>{ fMes = e.target.value; renderHist(); };
+$("#fHospF").onchange = e=>{ fHospV = e.target.value; renderHist(); };
+$("#fMed").onchange   = e=>{ fMedV = e.target.value; renderHist(); };
+
+function verChances(id){
+  const t = DB.transplantes.find(x=>x.id===id); if(!t) return;
+  if(!t.chances || !t.chances.length){
+    sheet(`<h3>${esc(t.paciente)}</h3><p class="muted">${t.sorteado?"Sorteio sem registro de chances.":"Dupla escolhida manualmente"+(t.justificativa?`: ${esc(t.justificativa)}`:"")}</p>
+      <button class="btn wide" style="margin-top:10px" onclick="fecha()">Fechar</button>`);
+    return;
+  }
+  sheet(`<h3>Chances no dia do sorteio</h3>
+    <p class="muted" style="margin:0 0 12px">${esc(t.paciente)} · ${fmtD(t.dataTransplante)}${t.tentativas?` · ${t.tentativas+1}ª rodada`:""}</p>
+    <div class="odds">${t.chances.sort((a,b)=>b.pct-a.pct).map(c=>{
+      const win = c.d.includes(nome(t.dupla[0])) && c.d.includes(nome(t.dupla[1]));
+      return `<div class="odd"${win?' style="border-color:var(--acc)"':""}>
+        <i class="bar" style="width:${Math.max(2,c.pct*2.4)}%"></i>
+        <div class="in"><b>${esc(c.d[0])} + ${esc(c.d[1])}</b><span class="pct">${String(c.pct).replace(".",",")}%</span></div></div>`;
+    }).join("")}</div>
+    <button class="btn wide" style="margin-top:12px" onclick="fecha()">Fechar</button>`);
+}
+
+function editar(id){
+  const t = DB.transplantes.find(x=>x.id===id); if(!t) return;
+  sheet(`<h3>Editar transplante</h3>
+    <label class="f"><span>Paciente</span><input type="text" id="eP" value="${esc(t.paciente)}"></label>
+    <label class="f"><span>Hospital</span><select id="eH">${DB.hospitais.map(h=>`<option${h===t.hospital?" selected":""}>${esc(h)}</option>`).join("")}</select></label>
+    <div class="row">
+      <label class="f grow"><span>Transplante</span><input type="date" id="eD" value="${t.dataTransplante||""}"></label>
+      <label class="f grow"><span>Alta</span><input type="date" id="eA" value="${t.dataAlta||""}"></label>
+    </div>
+    <label class="f"><span>Dupla</span>
+      <div class="chips" id="eDup">${DB.medicos.map(m=>`<button class="chip${t.dupla.includes(m.id)?" on":""}" data-id="${m.id}">${esc(m.nome)}</button>`).join("")}</div></label>
+    <label class="f"><span>Observação</span><input type="text" id="eO" value="${esc(t.obs||"")}" placeholder="opcional"></label>
+    <button class="btn pri wide" id="eOk">Salvar</button>
+    <div class="row" style="margin-top:9px">
+      <button class="btn grow sm ${t.cancelado?"":"bad"}" id="eCanc">${t.cancelado?"Reativar":"Cancelar transplante"}</button>
+      <button class="btn grow sm bad" id="eDel">Excluir</button>
+    </div>
+    <p class="tiny" style="margin:10px 2px 0">Cancelar mantém o registro mas devolve o ponto aos dois médicos. Excluir apaga de vez.</p>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Fechar</button>`);
+
+  let sel = [...t.dupla];
+  $$("#eDup .chip").forEach(c=> c.onclick = ()=>{
+    const id2 = c.dataset.id, i = sel.indexOf(id2);
+    if(i>=0) sel.splice(i,1); else { if(sel.length>=2) sel.shift(); sel.push(id2); }
+    $$("#eDup .chip").forEach(x=> x.classList.toggle("on", sel.includes(x.dataset.id)));
+  });
+  $("#eOk").onclick = ()=>{
+    if(sel.length!==2){ toast("A dupla precisa de 2 médicos","err"); return; }
+    const a = $("#eA").value, d = $("#eD").value;
+    if(a && d && a < d){ toast("A alta não pode ser antes do transplante","err"); return; }
+    t.paciente = $("#eP").value.trim() || t.paciente;
+    t.hospital = $("#eH").value;
+    t.dataTransplante = d || t.dataTransplante;
+    t.dataAlta = a || null;
+    t.dupla = sel;
+    t.obs = $("#eO").value.trim();
+    log(`Editado: ${t.paciente}`);
+    salvar(); fecha(); refresh(); toast("Salvo");
+  };
+  $("#eCanc").onclick = ()=>{
+    t.cancelado = !t.cancelado;
+    log(`${t.cancelado?"Cancelado":"Reativado"}: ${t.paciente}`);
+    salvar(); fecha(); refresh(); toast(t.cancelado?"Cancelado":"Reativado");
+  };
+  $("#eDel").onclick = ()=>{
+    sheet(`<h3>Excluir ${esc(t.paciente)}?</h3><p class="muted">Não tem como desfazer.</p>
+      <button class="btn bad wide" id="dOk">Excluir mesmo</button>
+      <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Não</button>`);
+    $("#dOk").onclick = ()=>{
+      DB.transplantes = DB.transplantes.filter(x=>x.id!==id);
+      log(`Excluído: ${t.paciente}`);
+      salvar(); fecha(); refresh(); toast("Excluído");
+    };
+  };
+}
+function refresh(){
+  const atual = $$(".view").find(v=>v.classList.contains("on"));
+  go(atual ? atual.id.replace("v-","") : "sortear");
+}
+
+$("#btnCsv").onclick = ()=>{
+  const lista = filtrados();
+  if(!lista.length){ toast("Nada para exportar","err"); return; }
+  const linhas = [["Paciente","Hospital","Data transplante","Data alta","Dias internado","Medico 1","Medico 2","Sorteado","Cancelado","Observacao"]];
+  lista.forEach(t=> linhas.push([
+    t.paciente, t.hospital, t.dataTransplante||"", t.dataAlta||"",
+    t.dataAlta? dias(t.dataTransplante,t.dataAlta) : "",
+    nome(t.dupla[0]), nome(t.dupla[1]),
+    t.sorteado?"sim":"nao (manual)", t.cancelado?"sim":"nao", t.obs||""
+  ]));
+  const csv = "﻿" + linhas.map(l=> l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  baixar(csv, `transplantes-${fMes||"todos"}.csv`, "text/csv");
+};
+function baixar(conteudo, nomeArq, tipo){
+  // Em visualizadores que não deixam a página gerar arquivo (o link do claude.ai,
+  // por exemplo), mostra o conteúdo para copiar em vez de um botão que não faz nada.
+  if(window.claude || window.self !== window.top){
+    sheet(`<h3>${esc(nomeArq)}</h3>
+      <p class="muted" style="margin:0 0 10px">Neste link o download não é permitido. Copie o conteúdo e guarde num arquivo, ou mande para você mesmo.</p>
+      <textarea id="bkTxt" style="min-height:170px;font-size:12px">${esc(conteudo)}</textarea>
+      <button class="btn pri wide" style="margin-top:10px" id="bkCopy">Copiar</button>
+      <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Fechar</button>`);
+    $("#bkCopy").onclick = ()=>{
+      const t = $("#bkTxt"); t.focus(); t.select(); t.setSelectionRange(0, 999999);
+      if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(()=>toast("Copiado")).catch(()=>toast("Selecione e copie à mão","err"));
+      else toast("Selecione e copie à mão","err");
+    };
+    return;
+  }
+  const b = new Blob([conteudo], {type:tipo+";charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nomeArq;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast("Arquivo gerado");
+}
+
+/* ===========================================================
+   TELA: PLACAR
+   =========================================================== */
+function renderPlacar(){
+  const S = stats();
+  const rot = { total:"desde o começo", "12m":"últimos 12 meses", ano:"ano corrente" };
+  $("#scPeriodo").textContent = rot[DB.config.janela] || "";
+
+  const max = Math.max(1, ...DB.medicos.map(m=>S.por[m.id].total));
+  const ord = [...DB.medicos].sort((a,b)=> S.por[b.id].total - S.por[a.id].total);
+
+  $("#scoreList").innerHTML = DB.medicos.length ? ord.map(m=>{
+    const s = S.por[m.id];
+    const dif = s.total - S.mediaTotal;
+    const cor = dif <= -1 ? "var(--acc)" : dif >= 1 ? "var(--warn)" : "var(--dim)";
+    const txtDif = Math.abs(dif) < .5 ? "na média"
+      : dif < 0 ? `${Math.abs(dif).toFixed(1).replace(".0","").replace(".",",")} abaixo da média`
+      : `${dif.toFixed(1).replace(".0","").replace(".",",")} acima da média`;
+    return `<div class="sc">
+      <div class="top"><span class="dot" style="background:${cor}"></span>
+        <span class="nm">${esc(m.nome)}${foraHoje(m)?` <span class="tiny">· ${esc(foraHoje(m))}</span>`:""}</span>
+        <span class="big">${s.total}</span></div>
+      <div class="gbar"><i style="width:${100*s.total/max}%;background:${cor}"></i></div>
+      <div class="mini">
+        <span style="color:${cor}">${txtDif}</span>
+        <span><b>${s.ativos}</b> internado${s.ativos===1?"":"s"}</span>
+        <span><b>${s.diasSemNovo>=999?"—":s.diasSemNovo+" d"}</b> sem paciente novo</span>
+        <span><b>${s.altas}</b> ${s.altas===1?"alta":"altas"}</span>
+      </div></div>`;
+  }).join("") : `<p class="muted">Cadastre a equipe.</p>`;
+
+  /* matriz de duplas */
+  const ms = DB.medicos;
+  if(ms.length < 2){ $("#pairMx").innerHTML = ""; }
+  else{
+    const totalT = validos().length;
+    const mediaJ = totalT / (ms.length*(ms.length-1)/2);
+    let html = `<tr><th></th>${ms.map(m=>`<th>${esc(curto(m.nome))}</th>`).join("")}</tr>`;
+    ms.forEach(a=>{
+      html += `<tr><td class="lead">${esc(curto(a.nome))}</td>` + ms.map(b=>{
+        if(a.id===b.id) return `<td style="color:var(--dim2)">·</td>`;
+        const n = vezesJuntos(a.id,b.id);
+        const hi = totalT>=6 && n > mediaJ*1.8;
+        return `<td class="${hi?"hi":""}">${n}</td>`;
+      }).join("") + `</tr>`;
+    });
+    $("#pairMx").innerHTML = html;
+  }
+
+  $("#logList").innerHTML = DB.log.length
+    ? DB.log.slice(0,40).map(l=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <span style="color:var(--dim2)">${new Date(l.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span>
+        — ${esc(l.texto)}</div>`).join("")
+    : `<p class="muted">Sem registros ainda.</p>`;
+}
+function curto(n){
+  const s = String(n).replace(/^\s*(dr|dra|drª|prof|profa|dr\.ª)\.?\s+/i,"").trim();
+  return s.split(/\s+/)[0] || String(n);
+}
+
+/* ===========================================================
+   TELA: EQUIPE E AJUSTES
+   =========================================================== */
+function renderEquipe(){
+  const S = stats();
+  $("#medList").innerHTML = DB.medicos.length ? DB.medicos.map(m=>{
+    const f = foraHoje(m), s = S.por[m.id];
+    return `<div class="item">
+      <div class="ln1"><span class="pt">${esc(m.nome)}</span>
+        ${f?`<span class="badge int">${esc(f)}</span>`:""}</div>
+      <div class="ln2">${s.total} no placar · ${s.ativos} internado${s.ativos===1?"":"s"}</div>
+      <div class="ln3">
+        <button class="btn sm" onclick="editMed('${m.id}')">Editar</button>
+        <button class="btn sm ${f?"pri":""}" onclick="marcarFora('${m.id}')">${f?"Está fora":"Marcar fora"}</button>
+      </div></div>`;
+  }).join("") : `<div class="empty"><span class="ic">👥</span>Nenhum médico cadastrado.</div>`;
+
+  $("#hospList").innerHTML = DB.hospitais.map((h,i)=>`<div class="item">
+    <div class="ln1"><span class="dot" style="background:${corHosp(h)}"></span>
+      <span class="pt">${esc(h)}</span></div>
+    <div class="ln3">
+      <button class="btn sm" onclick="editHosp(${i})">Renomear</button>
+      <button class="btn sm ghost" onclick="delHosp(${i})">Remover</button>
+    </div></div>`).join("");
+
+  const c = DB.config;
+  $("#cTeto").value = c.teto;
+  $("#cRigor").value = c.rigor;
+  $("#cJanela").value = c.janela;
+  const map = { wD:"deficit", wO:"ocioso", wC:"carga", wH:"hospital", wP:"dupla" };
+  const labs = { wD:"#lD", wO:"#lO", wC:"#lC", wH:"#lH", wP:"#lP" };
+  Object.keys(map).forEach(k=>{
+    const el = $("#"+k);
+    el.value = c.pesos[map[k]];
+    $(labs[k]).textContent = el.value;
+    el.oninput = ()=>{ $(labs[k]).textContent = el.value; };
+    el.onchange = ()=>{ c.pesos[map[k]] = +el.value; salvar(); };
+  });
+}
+$("#cTeto").onchange   = e=>{ DB.config.teto = Math.max(1, +e.target.value||3); salvar(); toast("Ajustado"); };
+$("#cRigor").onchange  = e=>{ DB.config.rigor = e.target.value; salvar(); toast("Ajustado"); };
+$("#cJanela").onchange = e=>{ DB.config.janela = e.target.value; salvar(); renderEquipe(); toast("Ajustado"); };
+$("#btnResetW").onclick= ()=>{ DB.config.pesos = {...PADRAO_W}; salvar(); renderEquipe(); toast("Pesos no padrão"); };
+
+$("#btnAddMed").onclick = ()=> editMed(null);
+function editMed(id){
+  const m = id ? medico(id) : null;
+  sheet(`<h3>${m?"Editar médico":"Novo médico"}</h3>
+    <label class="f"><span>Nome (como aparece no sorteio)</span>
+      <input type="text" id="nMed" value="${m?esc(m.nome):""}" placeholder="Ex.: Dr. Carlos"></label>
+    <button class="btn pri wide" id="nOk">Salvar</button>
+    ${m?`<button class="btn bad wide sm" style="margin-top:9px" id="nDel">Remover da equipe</button>
+      <p class="tiny" style="margin:9px 2px 0">Só remove se ele não estiver em nenhum transplante. Para afastamento, use "Marcar fora".</p>`:""}
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#nOk").onclick = ()=>{
+    const n = $("#nMed").value.trim();
+    if(!n){ toast("Escreva o nome","err"); return; }
+    if(m){ m.nome = n; log(`Médico renomeado: ${n}`); }
+    else { DB.medicos.push({ id:uid(), nome:n, foraAte:null, foraMotivo:"" }); log(`Médico cadastrado: ${n}`); }
+    salvar(); fecha(); renderEquipe(); toast("Salvo");
+  };
+  if(m) $("#nDel").onclick = ()=>{
+    const usa = DB.transplantes.some(t=>t.dupla.includes(m.id));
+    if(usa){ toast("Ele está em transplantes registrados","err"); return; }
+    DB.medicos = DB.medicos.filter(x=>x.id!==m.id);
+    log(`Médico removido: ${m.nome}`);
+    salvar(); fecha(); renderEquipe(); toast("Removido");
+  };
+}
+function marcarFora(id){
+  const m = medico(id);
+  sheet(`<h3>${esc(m.nome)} fora do sorteio</h3>
+    <p class="muted" style="margin:0 0 12px">Férias, congresso, plantão em outro serviço. Volta sozinho depois da data.</p>
+    <label class="f"><span>Fora até (inclusive)</span>
+      <input type="date" id="fAte" value="${m.foraAte||""}" min="${hojeISO()}"></label>
+    <label class="f"><span>Motivo</span>
+      <input type="text" id="fMot" value="${esc(m.foraMotivo||"")}" placeholder="férias"></label>
+    <button class="btn pri wide" id="fOk">Salvar</button>
+    ${m.foraAte?`<button class="btn wide sm" style="margin-top:9px" id="fClr">Está de volta agora</button>`:""}
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#fOk").onclick = ()=>{
+    const d = $("#fAte").value;
+    if(!d){ toast("Escolha a data de volta","err"); return; }
+    m.foraAte = d; m.foraMotivo = $("#fMot").value.trim() || "fora";
+    log(`${m.nome} fora até ${fmtD(d)} (${m.foraMotivo})`);
+    salvar(); fecha(); renderEquipe(); toast("Salvo");
+  };
+  if(m.foraAte) $("#fClr").onclick = ()=>{
+    m.foraAte = null; m.foraMotivo = "";
+    log(`${m.nome} voltou ao sorteio`);
+    salvar(); fecha(); renderEquipe(); toast("De volta");
+  };
+}
+$("#btnAddHosp").onclick = ()=> editHosp(-1);
+function editHosp(i){
+  const atual = i>=0 ? DB.hospitais[i] : "";
+  sheet(`<h3>${i>=0?"Renomear hospital":"Novo hospital"}</h3>
+    <label class="f"><span>Nome</span><input type="text" id="hN" value="${esc(atual)}"></label>
+    <button class="btn pri wide" id="hOk">Salvar</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#hOk").onclick = ()=>{
+    const n = $("#hN").value.trim();
+    if(!n){ toast("Escreva o nome","err"); return; }
+    if(i>=0){
+      const velho = DB.hospitais[i];
+      DB.hospitais[i] = n;
+      DB.transplantes.forEach(t=>{ if(t.hospital===velho) t.hospital = n; });
+    } else DB.hospitais.push(n);
+    salvar(); fecha(); renderEquipe(); toast("Salvo");
+  };
+}
+function delHosp(i){
+  const h = DB.hospitais[i];
+  if(DB.transplantes.some(t=>t.hospital===h)){ toast("Tem transplantes nesse hospital","err"); return; }
+  DB.hospitais.splice(i,1); salvar(); renderEquipe(); toast("Removido");
+}
+
+/* ===========================================================
+   BACKUP
+   =========================================================== */
+$("#btnBackup").onclick = ()=> sheet(`<h3>Backup</h3>
+  <p class="muted" style="margin:0 0 12px">Os dados ficam só neste aparelho. Guarde uma cópia no iCloud ou mande para você mesmo.</p>
+  <button class="btn pri wide" onclick="fecha();document.getElementById('btnExport').click()">Salvar arquivo de backup</button>
+  <button class="btn wide" style="margin-top:9px" onclick="fecha();document.getElementById('btnImport').click()">Restaurar de um arquivo</button>
+  <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Fechar</button>`);
+
+$("#btnExport").onclick = ()=>
+  baixar(JSON.stringify(DB,null,1), `sorteio-duplas-${hojeISO()}.json`, "application/json");
+
+$("#btnImport").onclick = ()=> $("#filePick").click();
+$("#filePick").onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || !Array.isArray(d.medicos) || !Array.isArray(d.transplantes)) throw 0;
+      sheet(`<h3>Restaurar backup?</h3>
+        <p class="muted">${d.medicos.length} médicos e ${d.transplantes.length} transplantes. Isso substitui o que está no aparelho.</p>
+        <button class="btn pri wide" id="iOk">Restaurar</button>
+        <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+      $("#iOk").onclick = ()=>{
+        localStorage.setItem(KEY, JSON.stringify(d));
+        DB = carregar(); log("Backup restaurado"); salvar();
+        fecha(); refresh(); toast("Restaurado");
+      };
+    }catch(err){ toast("Arquivo inválido","err"); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+$("#btnWipe").onclick = ()=> sheet(`<h3>Apagar tudo?</h3>
+  <p class="muted">Médicos, transplantes e histórico. Não tem como desfazer.</p>
+  <button class="btn bad wide" id="wOk">Apagar tudo</button>
+  <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Não</button>`);
+document.addEventListener("click", e=>{
+  if(e.target && e.target.id==="wOk"){
+    localStorage.removeItem(KEY); DB = vazio(); salvar(); fecha(); refresh(); toast("Apagado");
+  }
+});
+
+/* ===========================================================
+   INÍCIO
+   =========================================================== */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+go("sortear");
+</script>
+</body>
+</html>
