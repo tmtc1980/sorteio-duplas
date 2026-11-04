@@ -912,7 +912,9 @@ function renderHoje(){
     return `<div class="item">
       <div class="ln1"><span class="pt">${esc(t.paciente)}</span><span class="badge int">D+${d}</span></div>
       <div class="ln2"><span class="hosp"><span class="dot" style="background:${corHosp(t.hospital)}"></span>${esc(t.hospital)}</span></div>
-      <div class="ln2">${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}${t.sorteado?"":' <span class="badge man">manual</span>'}</div>
+      <div class="ln2">${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}
+        ${t.antesDoApp?' <span class="badge pre">antes do app</span>'
+          : t.sorteado?"":' <span class="badge man">manual</span>'}</div>
       <div class="ln3">
         <button class="btn sm pri" onclick="darAlta('${t.id}')">Dar alta</button>
         <button class="btn sm" onclick="editar('${t.id}')">Editar</button>
