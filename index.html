@@ -146,7 +146,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:12.5px}
 table.mx th,table.mx td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
 table.mx th{color:var(--dim2);font-weight:600}
 table.mx td.lead{text-align:left;color:var(--dim);font-weight:600;white-space:nowrap}
-table.mx td.hi{background:rgba(242,182,60,.14);border-radius:6px;color:var(--warn);font-weight:700}
+table.mx td.hi{background:rgba(47,211,167,.16);border-radius:6px;color:var(--acc);font-weight:700}
 
 /* ---------- listas ---------- */
 .item{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:12px;margin:0 0 9px}
@@ -159,6 +159,7 @@ table.mx td.hi{background:rgba(242,182,60,.14);border-radius:6px;color:var(--war
 .badge.alta{background:rgba(47,211,167,.14);color:var(--acc)}
 .badge.man{background:rgba(193,139,255,.15);color:#c18bff}
 .badge.canc{background:rgba(244,115,107,.14);color:var(--bad);text-decoration:none}
+.badge.pre{background:rgba(147,163,192,.15);color:var(--dim)}
 .hosp{display:inline-flex;align-items:center;gap:5px}
 .empty{text-align:center;padding:34px 16px;color:var(--dim2);font-size:14px}
 .empty .ic{font-size:30px;display:block;margin-bottom:8px;opacity:.5}
@@ -291,7 +292,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
     <div class="score" id="scoreList"></div>
   </div>
   <div class="card">
-    <h2>Quantas vezes cada dupla saiu <span class="sub">a média também precisa ficar parelha</span></h2>
+    <h2>Quantas vezes cada dupla saiu <span class="sub">em verde, as que estão acompanhando alguém juntas agora</span></h2>
     <div style="overflow-x:auto"><table class="mx" id="pairMx"></table></div>
   </div>
   <div class="card">
@@ -305,6 +306,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
   <div class="sect">Médicos</div>
   <div id="medList"></div>
   <button class="btn wide" id="btnAddMed">+ Adicionar médico</button>
+  <button class="btn wide" id="btnSaldo" style="margin-top:9px">Saldo de abertura</button>
+  <p class="tiny" style="margin:8px 2px 0">Transplantes que a equipe já fez antes de começar a usar o app. Sem isso o placar nasce zerado e o sorteio ignora o que já aconteceu este ano.</p>
 
   <div class="sect">Hospitais</div>
   <div id="hospList"></div>
@@ -341,7 +344,10 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
       <div class="sl"><div class="lab"><span>Tempo sem acompanhar paciente</span><b id="lO">3</b></div><input type="range" id="wO" min="0" max="20" step="1"></div>
       <div class="sl"><div class="lab"><span>Aliviar quem tem mais internados</span><b id="lC">4</b></div><input type="range" id="wC" min="0" max="20" step="1"></div>
       <div class="sl"><div class="lab"><span>Preferir quem já visita o hospital</span><b id="lH">4</b></div><input type="range" id="wH" min="0" max="20" step="1"></div>
-      <div class="sl"><div class="lab"><span>Variar as duplas</span><b id="lP">3</b></div><input type="range" id="wP" min="0" max="20" step="1"></div>
+      <div class="sl"><div class="lab"><span>Manter a dupla que já visita junto</span><b id="lJ">10</b></div><input type="range" id="wJ" min="0" max="24" step="1"></div>
+      <div class="sl"><div class="lab"><span>Evitar parceiro novo para quem já tem internado</span><b id="lN">8</b></div><input type="range" id="wN" min="0" max="24" step="1"></div>
+      <div class="sl"><div class="lab"><span>Preferir duplas já rodadas</span><b id="lM">2</b></div><input type="range" id="wM" min="0" max="24" step="1"></div>
+      <p class="tiny" style="margin:-4px 0 14px">Subir muito estes três junta mais as duplas, mas começa a desencostar o placar. No padrão, cada médico coordena com 1,2 colegas ao mesmo tempo em vez de 1,8.</p>
       <button class="btn sm ghost" id="btnResetW">Voltar ao padrão</button>
     </div>
   </details>
@@ -350,8 +356,10 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
   <div class="card">
     <div class="row wrap">
       <button class="btn grow" id="btnExport">Salvar backup</button>
-      <button class="btn grow" id="btnImport">Restaurar backup</button>
+      <button class="btn grow" id="btnImport">Restaurar de arquivo</button>
     </div>
+    <button class="btn wide" id="btnColar" style="margin-top:9px">Restaurar colando o texto</button>
+    <p class="tiny" style="margin:8px 2px 0">No iPhone, colar costuma ser mais fácil do que achar o arquivo.</p>
     <hr class="sep">
     <button class="btn bad wide sm" id="btnWipe">Apagar tudo</button>
     <p class="tiny" style="margin:10px 2px 0">Os dados ficam só neste aparelho, no navegador. Faça backup de vez em quando.</p>
@@ -371,7 +379,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="filePick" accept="application/json" style="display:none">
+<input type="file" id="filePick" accept=".json,.txt,application/json,text/plain" style="display:none">
 
 <script>
 "use strict";
@@ -382,7 +390,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
 
 const KEY = "sorteioDuplas.v1";
 const HCOLORS = ["var(--h1)","var(--h2)","var(--h3)","var(--h4)","var(--h5)","#8fa8ff","#ffd166"];
-const PADRAO_W = { deficit:10, ocioso:3, carga:4, hospital:4, dupla:3 };
+const PADRAO_W = { deficit:10, ocioso:3, carga:4, hospital:4,
+                   coesao:10, parceiroNovo:8, mesmaDupla:2 };
 const TEMP = { suave:12, normal:6, rigido:2.5, zero:0.01 };
 
 /* ---------------- estado ---------------- */
@@ -409,7 +418,9 @@ function carregar(){
     const base = vazio();
     d.config = Object.assign(base.config, d.config||{});
     d.config.pesos = Object.assign({...PADRAO_W}, d.config.pesos||{});
+    delete d.config.pesos.dupla;   // peso antigo, que variava as duplas em vez de mantê-las
     d.medicos = d.medicos||[]; d.hospitais = d.hospitais||base.hospitais;
+    d.medicos.forEach(m=>{ m.inicial = m.inicial||0; if(!("inicialAte" in m)) m.inicialAte = null; });
     d.transplantes = d.transplantes||[]; d.log = d.log||[];
     return d;
   }catch(e){ return vazio(); }
@@ -473,13 +484,23 @@ function stats(){
   const vs = validos(), pl = doPlacar(), hj = hojeISO();
   const out = {};
   DB.medicos.forEach(m=>{
-    out[m.id] = { total:0, ativos:0, hospitais:new Set(), ultimo:null, altas:0 };
+    // O saldo de abertura (transplantes de antes do app) entra no total e na data
+    // do último paciente, para o sorteio continuar de onde a equipe já está.
+    out[m.id] = { total: m.inicial||0, inicial: m.inicial||0, ativos:0,
+                  hospitais:new Set(), parceiros:new Set(),
+                  ultimo: m.inicialAte||null, altas:0 };
   });
   pl.forEach(t => t.dupla.forEach(id => { if(out[id]) out[id].total++; }));
   vs.forEach(t=>{
     t.dupla.forEach(id=>{
       const s = out[id]; if(!s) return;
-      if(!t.dataAlta){ s.ativos++; s.hospitais.add(t.hospital); } else s.altas++;
+      // fechado = já teve alta, mas a data não foi registrada (histórico antigo)
+      if(t.dataAlta || t.fechado) s.altas++;
+      else {
+        s.ativos++; s.hospitais.add(t.hospital);
+        const outro = t.dupla.find(x=>x!==id);
+        if(outro) s.parceiros.add(outro);   // com quem ele já está visitando agora
+      }
       if(t.dataTransplante && (!s.ultimo || t.dataTransplante > s.ultimo)) s.ultimo = t.dataTransplante;
     });
   });
@@ -494,6 +515,12 @@ function stats(){
 }
 function vezesJuntos(a,b){
   return validos().filter(t=>t.dupla.includes(a)&&t.dupla.includes(b)).length;
+}
+// Pacientes que os dois acompanham JUNTOS neste momento: é o que faz as visitas
+// caírem nos mesmos dias, em vez de obrigar cada um a ir num dia diferente.
+function ativosJuntos(a,b){
+  return validos().filter(t=>!t.dataAlta && !t.fechado
+    && t.dupla.includes(a) && t.dupla.includes(b)).length;
 }
 function foraHoje(m){
   if(m.foraAte && m.foraAte >= hojeISO()) return m.foraMotivo || "fora";
@@ -546,7 +573,24 @@ function chances(hospital){
       const a = DB.medicos[i], b = DB.medicos[j];
       const dentro = poolIds.has(a.id) && poolIds.has(b.id);
       const juntos = vezesJuntos(a.id,b.id);
-      const score = pts[a.id].v + pts[b.id].v - DB.config.pesos.dupla*(juntos - mediaJuntos);
+      const w = DB.config.pesos;
+      const agora = ativosJuntos(a.id,b.id);
+      // Parceiro novo só pesa para quem JÁ tem paciente internado: para quem está
+      // sem ninguém, qualquer parceiro custa os mesmos dias de visita.
+      const novos = [[a,b],[b,a]].filter(([m,o])=>{
+        const s = S.por[m.id];
+        return s.ativos > 0 && !s.parceiros.has(o.id);
+      }).length;
+      const histo = Math.max(-3, Math.min(3, juntos - mediaJuntos));
+      const score = pts[a.id].v + pts[b.id].v
+                  + w.coesao       * agora      // já visitam esse paciente juntos
+                  - w.parceiroNovo * novos      // criaria mais um dia de visita
+                  + w.mesmaDupla   * histo;     // dupla já rodada, se coordenam melhor
+      const motivos = [];
+      if(agora) motivos.push(`já acompanham ${plural(agora,"paciente","pacientes")} junto${agora>1?"s":""}`);
+      if(novos) motivos.push(novos>1?"parceiro novo para os dois":"parceiro novo para quem já tem internado");
+      if(!agora && histo>=1)  motivos.push("dupla já rodada");
+      if(!agora && histo<=-1) motivos.push("dupla pouco rodada");
       let bloqueio = null;
       if(!dentro){
         const qual = [a,b].filter(m=>!poolIds.has(m.id));
@@ -556,7 +600,7 @@ function chances(hospital){
           return `${m.nome} (${S.por[m.id].ativos} internados)`;
         }).join(", ");
       }
-      lista.push({ a:a.id, b:b.id, score, juntos, dentro, bloqueio });
+      lista.push({ a:a.id, b:b.id, score, juntos, agora, motivos, dentro, bloqueio });
     }
   }
   const dentro = lista.filter(p=>p.dentro);
@@ -633,8 +677,11 @@ function renderSortear(){
 function renderOdds(){
   const c = chances(hospSel);
   $("#odds").innerHTML = c.lista.map(p=>{
-    const pct = p.dentro ? p.pct.toFixed(1).replace(".",",")+"%" : "fora";
-    const txt = p.dentro ? `${p.juntos} ${p.juntos===1?"vez":"vezes"} juntos` : esc(p.bloqueio||"");
+    // nunca é zero de verdade: abaixo de 0,05% mostra "<0,1%" para não parecer impossível
+    const pct = p.dentro ? (p.pct < 0.05 ? "<0,1%" : p.pct.toFixed(1).replace(".",",")+"%") : "fora";
+    const txt = p.dentro
+      ? [ p.motivos.length ? p.motivos[0] : null, `${p.juntos}× no ano` ].filter(Boolean).join(" · ")
+      : esc(p.bloqueio||"");
     return `<div class="odd${p.dentro?"":" out"}">
       <i class="bar" style="width:${p.dentro? Math.max(2,p.pct*2.4):0}%"></i>
       <div class="in"><div><b>${esc(nome(p.a))} + ${esc(nome(p.b))}</b>
@@ -666,7 +713,10 @@ function mostraResultado(par, ctx){
 }
 
 function whyHtml(par, ctx){
-  return [par.a,par.b].map(id=>{
+  const dupla = par.motivos && par.motivos.length
+    ? `<div><b>A dupla</b>${esc(par.motivos.join(" · "))} · ${par.juntos}× juntos no ano</div>`
+    : `<div><b>A dupla</b>${par.juntos}× juntos no ano</div>`;
+  return dupla + [par.a,par.b].map(id=>{
     const s = ctx.S.por[id], p = ctx.pts[id];
     const linha = [
       `${s.total} ${s.total===1?"transplante":"transplantes"}`,
@@ -830,7 +880,7 @@ $("#btnManual").onclick = ()=>{
    =========================================================== */
 function renderHoje(){
   const S = stats();
-  const ativos = validos().filter(t=>!t.dataAlta)
+  const ativos = validos().filter(t=>!t.dataAlta && !t.fechado)
     .sort((a,b)=> (a.hospital||"").localeCompare(b.hospital||"") || a.dataTransplante.localeCompare(b.dataTransplante));
 
   const porHosp = {};
@@ -920,15 +970,17 @@ function renderHist(){
       <div class="ln1"><span class="pt">${esc(t.paciente)}</span>
         ${t.cancelado?'<span class="badge canc">cancelado</span>'
           : t.dataAlta?`<span class="badge alta">alta ${fmtD(t.dataAlta)}</span>`
+          : t.fechado?`<span class="badge alta">alta</span>`
           :`<span class="badge int">internado D+${inter}</span>`}</div>
       <div class="ln2"><span class="hosp"><span class="dot" style="background:${corHosp(t.hospital)}"></span>${esc(t.hospital)}</span>
         · ${fmtD(t.dataTransplante)}${t.dataAlta?` → ${inter} dias`:""}</div>
       <div class="ln2">${esc(nome(t.dupla[0]))} + ${esc(nome(t.dupla[1]))}
-        ${t.sorteado?"":`<span class="badge man">manual</span>`}</div>
+        ${t.antesDoApp?`<span class="badge pre">antes do app</span>`
+          : t.sorteado?"":`<span class="badge man">manual</span>`}</div>
       ${t.justificativa?`<div class="ln3">motivo: ${esc(t.justificativa)}</div>`:""}
       ${t.obs?`<div class="ln3">${esc(t.obs)}</div>`:""}
       <div class="ln3">
-        ${!t.dataAlta && !t.cancelado?`<button class="btn sm" onclick="darAlta('${t.id}')">Dar alta</button>`:""}
+        ${!t.dataAlta && !t.fechado && !t.cancelado?`<button class="btn sm" onclick="darAlta('${t.id}')">Dar alta</button>`:""}
         <button class="btn sm" onclick="editar('${t.id}')">Editar</button>
         <button class="btn sm ghost" onclick="verChances('${t.id}')">Chances do sorteio</button>
       </div></div>`;
@@ -977,6 +1029,7 @@ function editar(id){
       <div class="chips" id="eDup">${DB.medicos.map(m=>`<button class="chip${t.dupla.includes(m.id)?" on":""}" data-id="${m.id}">${esc(m.nome)}</button>`).join("")}</div></label>
     <label class="f"><span>Observação</span><input type="text" id="eO" value="${esc(t.obs||"")}" placeholder="opcional"></label>
     <button class="btn pri wide" id="eOk">Salvar</button>
+    <button class="btn wide sm" style="margin-top:9px" id="eFech">${t.fechado?"Na verdade ainda está internado":"Já teve alta, não sei a data"}</button>
     <div class="row" style="margin-top:9px">
       <button class="btn grow sm ${t.cancelado?"":"bad"}" id="eCanc">${t.cancelado?"Reativar":"Cancelar transplante"}</button>
       <button class="btn grow sm bad" id="eDel">Excluir</button>
@@ -998,9 +1051,16 @@ function editar(id){
     t.hospital = $("#eH").value;
     t.dataTransplante = d || t.dataTransplante;
     t.dataAlta = a || null;
+    if(a) t.fechado = false;          // data de alta de verdade manda
     t.dupla = sel;
     t.obs = $("#eO").value.trim();
     log(`Editado: ${t.paciente}`);
+    salvar(); fecha(); refresh(); toast("Salvo");
+  };
+  $("#eFech").onclick = ()=>{
+    t.fechado = !t.fechado;
+    if(t.fechado) t.dataAlta = null;
+    log(`${t.paciente}: ${t.fechado?"alta sem data registrada":"voltou a contar como internado"}`);
     salvar(); fecha(); refresh(); toast("Salvo");
   };
   $("#eCanc").onclick = ()=>{
@@ -1089,6 +1149,7 @@ function renderPlacar(){
         <span><b>${s.ativos}</b> internado${s.ativos===1?"":"s"}</span>
         <span><b>${s.diasSemNovo>=999?"—":s.diasSemNovo+" d"}</b> sem paciente novo</span>
         <span><b>${s.altas}</b> ${s.altas===1?"alta":"altas"}</span>
+        ${s.inicial?`<span><b>${s.inicial}</b> de abertura</span>`:""}
       </div></div>`;
   }).join("") : `<p class="muted">Cadastre a equipe.</p>`;
 
@@ -1103,8 +1164,7 @@ function renderPlacar(){
       html += `<tr><td class="lead">${esc(curto(a.nome))}</td>` + ms.map(b=>{
         if(a.id===b.id) return `<td style="color:var(--dim2)">·</td>`;
         const n = vezesJuntos(a.id,b.id);
-        const hi = totalT>=6 && n > mediaJ*1.8;
-        return `<td class="${hi?"hi":""}">${n}</td>`;
+        return `<td class="${ativosJuntos(a.id,b.id)?"hi":""}">${n}</td>`;
       }).join("") + `</tr>`;
     });
     $("#pairMx").innerHTML = html;
@@ -1150,8 +1210,9 @@ function renderEquipe(){
   $("#cTeto").value = c.teto;
   $("#cRigor").value = c.rigor;
   $("#cJanela").value = c.janela;
-  const map = { wD:"deficit", wO:"ocioso", wC:"carga", wH:"hospital", wP:"dupla" };
-  const labs = { wD:"#lD", wO:"#lO", wC:"#lC", wH:"#lH", wP:"#lP" };
+  const map  = { wD:"deficit", wO:"ocioso", wC:"carga", wH:"hospital",
+                 wJ:"coesao", wN:"parceiroNovo", wM:"mesmaDupla" };
+  const labs = { wD:"#lD", wO:"#lO", wC:"#lC", wH:"#lH", wJ:"#lJ", wN:"#lN", wM:"#lM" };
   Object.keys(map).forEach(k=>{
     const el = $("#"+k);
     el.value = c.pesos[map[k]];
@@ -1166,6 +1227,49 @@ $("#cJanela").onchange = e=>{ DB.config.janela = e.target.value; salvar(); rende
 $("#btnResetW").onclick= ()=>{ DB.config.pesos = {...PADRAO_W}; salvar(); renderEquipe(); toast("Pesos no padrão"); };
 
 $("#btnAddMed").onclick = ()=> editMed(null);
+
+$("#btnSaldo").onclick = ()=>{
+  if(!DB.medicos.length){ toast("Cadastre os médicos primeiro","err"); return; }
+  sheet(`<h3>Transplantes antes do app</h3>
+    <p class="muted" style="margin:0 0 6px">Em quantos transplantes cada um já entrou este ano, antes de você começar a usar o app.</p>
+    <p class="tiny" style="margin:0 0 14px">Como cada transplante tem dois médicos, a soma destes números dá cerca do <b>dobro</b> do total de transplantes da equipe. A conta aparece embaixo para você conferir.</p>
+    ${DB.medicos.map(m=>`<div class="item">
+      <div class="ln1"><span class="pt">${esc(m.nome)}</span></div>
+      <div class="row" style="margin-top:8px">
+        <label class="f grow" style="margin:0"><span>Transplantes</span>
+          <input type="number" min="0" step="1" inputmode="numeric" data-k="n" data-id="${m.id}" value="${m.inicial||0}"></label>
+        <label class="f grow" style="margin:0"><span>O último deles</span>
+          <input type="date" data-k="d" data-id="${m.id}" value="${m.inicialAte||""}"></label>
+      </div></div>`).join("")}
+    <div class="card flat" style="text-align:center;margin:4px 0 12px"><b id="sbSoma"></b></div>
+    <p class="tiny" style="margin:0 0 12px">A data do último é opcional: serve só para o desempate "há mais tempo sem paciente". Em branco, o app trata como se fizesse muito tempo.</p>
+    <button class="btn pri wide" id="sbOk">Salvar</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+
+  const campos = () => [...document.querySelectorAll('#sheet [data-k="n"]')];
+  const recalc = ()=>{
+    const soma = campos().reduce((a,el)=> a + Math.max(0, parseInt(el.value,10)||0), 0);
+    $("#sbSoma").innerHTML = soma
+      ? `${soma} participações <span class="tiny">≈ ${Math.round(soma/2)} transplantes na equipe</span>`
+      : `<span class="tiny">Preencha os números acima</span>`;
+  };
+  campos().forEach(el=> el.oninput = recalc );
+  recalc();
+
+  $("#sbOk").onclick = ()=>{
+    let soma = 0;
+    DB.medicos.forEach(m=>{
+      const n = document.querySelector(`#sheet [data-k="n"][data-id="${m.id}"]`);
+      const d = document.querySelector(`#sheet [data-k="d"][data-id="${m.id}"]`);
+      m.inicial    = Math.max(0, parseInt(n.value,10)||0);
+      m.inicialAte = d.value || null;
+      soma += m.inicial;
+    });
+    log(`Saldo de abertura: ${soma} participações (≈${Math.round(soma/2)} transplantes)`);
+    salvar(); fecha(); renderEquipe(); toast("Saldo salvo");
+  };
+};
+
 function editMed(id){
   const m = id ? medico(id) : null;
   sheet(`<h3>${m?"Editar médico":"Novo médico"}</h3>
@@ -1245,32 +1349,50 @@ $("#btnBackup").onclick = ()=> sheet(`<h3>Backup</h3>
   <p class="muted" style="margin:0 0 12px">Os dados ficam só neste aparelho. Guarde uma cópia no iCloud ou mande para você mesmo.</p>
   <button class="btn pri wide" onclick="fecha();document.getElementById('btnExport').click()">Salvar arquivo de backup</button>
   <button class="btn wide" style="margin-top:9px" onclick="fecha();document.getElementById('btnImport').click()">Restaurar de um arquivo</button>
+  <button class="btn wide" style="margin-top:9px" onclick="fecha();document.getElementById('btnColar').click()">Restaurar colando o texto</button>
   <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Fechar</button>`);
 
 $("#btnExport").onclick = ()=>
   baixar(JSON.stringify(DB,null,1), `sorteio-duplas-${hojeISO()}.json`, "application/json");
 
+function aplicarBackup(texto){
+  let d;
+  try{
+    d = JSON.parse(texto);
+    if(!d || !Array.isArray(d.medicos) || !Array.isArray(d.transplantes)) throw 0;
+  }catch(err){ toast("Conteúdo inválido — copiou tudo?","err"); return; }
+  const quantos = DB.transplantes.length;
+  sheet(`<h3>Restaurar?</h3>
+    <p class="muted">Vem com ${d.medicos.length} médicos e ${d.transplantes.length} transplantes.</p>
+    ${quantos?`<p class="muted" style="color:var(--warn)">Isso apaga o que já está neste aparelho (${quantos} ${quantos===1?"transplante":"transplantes"}).</p>`:""}
+    <button class="btn pri wide" id="iOk">Restaurar</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#iOk").onclick = ()=>{
+    localStorage.setItem(KEY, JSON.stringify(d));
+    DB = carregar(); log(`Backup restaurado: ${d.transplantes.length} transplantes`); salvar();
+    fecha(); refresh(); toast("Restaurado");
+  };
+}
 $("#btnImport").onclick = ()=> $("#filePick").click();
 $("#filePick").onchange = e=>{
   const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = ()=>{
-    try{
-      const d = JSON.parse(r.result);
-      if(!d || !Array.isArray(d.medicos) || !Array.isArray(d.transplantes)) throw 0;
-      sheet(`<h3>Restaurar backup?</h3>
-        <p class="muted">${d.medicos.length} médicos e ${d.transplantes.length} transplantes. Isso substitui o que está no aparelho.</p>
-        <button class="btn pri wide" id="iOk">Restaurar</button>
-        <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
-      $("#iOk").onclick = ()=>{
-        localStorage.setItem(KEY, JSON.stringify(d));
-        DB = carregar(); log("Backup restaurado"); salvar();
-        fecha(); refresh(); toast("Restaurado");
-      };
-    }catch(err){ toast("Arquivo inválido","err"); }
-  };
+  r.onload = ()=> aplicarBackup(r.result);
   r.readAsText(f);
   e.target.value = "";
+};
+$("#btnColar").onclick = ()=>{
+  sheet(`<h3>Colar backup</h3>
+    <p class="muted" style="margin:0 0 10px">Cole aqui o texto inteiro do backup e toque em Continuar.</p>
+    <textarea id="pzTxt" placeholder="{ ..." style="min-height:150px;font-size:12px"></textarea>
+    <button class="btn pri wide" style="margin-top:10px" id="pzOk">Continuar</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Cancelar</button>`);
+  $("#pzTxt").focus();
+  $("#pzOk").onclick = ()=>{
+    const t = $("#pzTxt").value.trim();
+    if(!t){ toast("Cole o texto primeiro","err"); return; }
+    aplicarBackup(t);
+  };
 };
 $("#btnWipe").onclick = ()=> sheet(`<h3>Apagar tudo?</h3>
   <p class="muted">Médicos, transplantes e histórico. Não tem como desfazer.</p>
