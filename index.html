@@ -277,9 +277,10 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;b
     </div>
     <label class="f" style="margin:10px 0 0"><span>Médico</span><select id="fMed"></select></label>
     <hr class="sep">
-    <div class="spread">
-      <span class="tiny" id="histResumo"></span>
-      <button class="btn sm" id="btnCsv">Exportar CSV</button>
+    <span class="tiny" id="histResumo"></span>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm pri grow" id="btnResumo">Compartilhar resumo</button>
+      <button class="btn sm grow" id="btnCsv">Exportar CSV</button>
     </div>
   </div>
   <div id="histList"></div>
@@ -1085,6 +1086,83 @@ function refresh(){
   const atual = $$(".view").find(v=>v.classList.contains("on"));
   go(atual ? atual.id.replace("v-","") : "sortear");
 }
+
+/* ---- resumo em texto, para colar no grupo da equipe ---- */
+const curtoHosp = h => String(h||"").replace(/^Hospital\s+/i,"");
+const fmtD4 = iso => { if(!iso) return "—"; const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; };
+
+function textoResumo(){
+  const S = stats(), hj = hojeISO(), L = [];
+  const rot = { total:"", "12m":" (últimos 12 meses)", ano:" (ano corrente)" }[DB.config.janela] || "";
+
+  L.push("*TRANSPLANTE HEPÁTICO — EQUIPE CLÍNICA*");
+  const f = [];
+  if(fMes)   f.push(labelMes(fMes));
+  if(fHospV) f.push(curtoHosp(fHospV));
+  if(fMedV)  f.push(nome(fMedV));
+  L.push(`_${f.length ? f.join(" · ") + " · " : ""}posição em ${fmtD4(hj)}_`, "");
+
+  L.push(`*TRANSPLANTES POR MÉDICO*${rot}`);
+  [...DB.medicos].sort((a,b)=> S.por[b.id].total - S.por[a.id].total)
+    .forEach(m => L.push(`${m.nome} — ${S.por[m.id].total}`));
+  const nTotal = doPlacar().length;
+  L.push(`_${nTotal} ${nTotal===1?"transplante":"transplantes"} no total_`, "");
+
+  const status = t =>
+    !t.dataTransplante ? "data não registrada"
+    : t.dataAlta       ? `${fmtD(t.dataTransplante)} → alta ${fmtD(t.dataAlta)} · ${plural(dias(t.dataTransplante,t.dataAlta),"dia","dias")}`
+    : t.fechado        ? `${fmtD(t.dataTransplante)} · alta`
+    :                    `${fmtD(t.dataTransplante)} · internado há ${plural(dias(t.dataTransplante,hj),"dia","dias")}`;
+  const item = t => [`• *${t.paciente}* · ${curtoHosp(t.hospital)}`,
+                     `  ${status(t)} · ${nome(t.dupla[0])} + ${nome(t.dupla[1])}`];
+
+  // Do mais antigo para o mais novo. Os sem data são os mais antigos, então vêm
+  // primeiro, na ordem em que foram cadastrados (DB.transplantes vai do novo ao velho).
+  const ordem = new Map(DB.transplantes.map((t,i)=>[t.id,i]));
+  const lista = filtrados().filter(t=>!t.cancelado)
+    .sort((a,b)=> (a.dataTransplante||"0000").localeCompare(b.dataTransplante||"0000")
+               || (ordem.get(b.id) - ordem.get(a.id)));
+
+  // Quando o filtro já mostra só os internados, a seção de cima seria a mesma lista.
+  const intern = validos().filter(t=>!t.dataAlta && !t.fechado)
+    .sort((a,b)=> (a.dataTransplante||"").localeCompare(b.dataTransplante||""));
+  const repetiria = intern.length === lista.length && intern.every(t=>lista.includes(t));
+  if(intern.length && !repetiria){
+    L.push(`*INTERNADOS AGORA — ${intern.length}*`);
+    intern.forEach(t=> L.push(...item(t)));
+    L.push("");
+  }
+
+  L.push(`*TRANSPLANTES — ${lista.length}*`);
+  lista.forEach(t=> L.push(...item(t)));
+
+  const comAlta = lista.filter(t=>t.dataAlta && t.dataTransplante);
+  if(comAlta.length >= 2){
+    const m = Math.round(comAlta.reduce((a,t)=>a+dias(t.dataTransplante,t.dataAlta),0)/comAlta.length);
+    L.push("", `_Média de internação: ${m} dias, em ${comAlta.length} altas_`);
+  }
+  const canc = filtrados().filter(t=>t.cancelado).length;
+  if(canc) L.push(`_${canc} ${canc===1?"cancelado, fora":"cancelados, fora"} desta lista_`);
+
+  return L.join("\n");
+}
+
+$("#btnResumo").onclick = ()=>{
+  if(!DB.medicos.length){ toast("Cadastre a equipe primeiro","err"); return; }
+  if(!filtrados().length){ toast("Nenhum transplante com esses filtros","err"); return; }
+  sheet(`<h3>Resumo para o grupo</h3>
+    <p class="muted" style="margin:0 0 10px">Confira antes de enviar — leva nome de paciente. Dá para editar aqui mesmo.</p>
+    <textarea id="rsTxt" style="min-height:240px;font-size:12.5px">${esc(textoResumo())}</textarea>
+    <button class="btn pri wide" style="margin-top:10px" id="rsShare">Compartilhar</button>
+    <button class="btn wide sm" style="margin-top:8px" id="rsCopy">Copiar</button>
+    <button class="btn ghost wide sm" style="margin-top:8px" onclick="fecha()">Fechar</button>`);
+  $("#rsShare").onclick = ()=> compartilhar($("#rsTxt").value);
+  $("#rsCopy").onclick  = ()=>{
+    const t = $("#rsTxt"); t.focus(); t.select(); t.setSelectionRange(0,999999);
+    if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(()=>toast("Copiado")).catch(()=>toast("Selecione e copie à mão","err"));
+    else toast("Selecione e copie à mão","err");
+  };
+};
 
 $("#btnCsv").onclick = ()=>{
   const lista = filtrados();
