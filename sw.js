@@ -1,6 +1,6 @@
 /* Service worker: deixa o app abrir sem internet.
    Trocou de versão? Sobe o número do CACHE para forçar atualização. */
-const CACHE = "sorteio-duplas-v2";
+const CACHE = "sorteio-duplas-v3";
 const ARQUIVOS = [
   "./",
   "./index.html",
